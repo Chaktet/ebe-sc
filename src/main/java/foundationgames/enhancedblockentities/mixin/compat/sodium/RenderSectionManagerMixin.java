@@ -43,4 +43,20 @@ public class RenderSectionManagerMixin {
 
         return output;
     }
+
+    // Servidor Cobblemon fork (0.10.2-sc.1): Sodium 0.8 removed ChunkUpdateType and the per-type submitSectionTasks
+    // loop, and processChunkBuildResults no longer calls getTaskCancellationToken, so neither hook above applies there
+    // (both are require = 0). These two do the same on Sodium 0.8 and are skipped on 0.6, where the targets differ.
+    @ModifyVariable(method = "submitSectionTask", at = @At("HEAD"), argsOnly = true, require = 0)
+    private RenderSection enhanced_bes$compat_sodium08$cacheUpdatingChunk(RenderSection section) {
+        return enhanced_bes$compat_sodium$cacheUpdatingChunk(section);
+    }
+
+    @ModifyVariable(method = "processChunkBuildResults", at = @At("STORE"), ordinal = 0, require = 0)
+    private BuilderTaskOutput enhanced_bes$compat_sodium08$runPostRebuildTask(BuilderTaskOutput output) {
+        if (output != null && output.render != null) {
+            ((ChunkRebuildTaskAccess) output.render).enhanced_bes$runAfterRebuildTask();
+        }
+        return output;
+    }
 }
